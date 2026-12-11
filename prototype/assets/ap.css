@@ -1,0 +1,62 @@
+/* Auto-pause exploration. Everything here is new (ap-) or adapts the prototype shell to a static page.
+   Values are production's own: see notes.md for the source of each. */
+.nx-kit .table-scroll-container.not-selected .table-list { height: calc(100vh - 10.875rem - 2rem); }
+.prospects-filters-modal { animation: none; }
+::selection { background: #dbeafe; color: #1f2937; }
+
+/* Rule line: text of the page (.regular-2 size), link colour and weight of production's .rst-btn,
+   separator from .email-selection-info--separator */
+.ap-rule { display: flex; align-items: center; flex-wrap: wrap; column-gap: .75rem; row-gap: .25rem; margin: 0 0 .75rem; color: #1f2937; font-size: .875rem; font-weight: 400; line-height: 1.25rem; }
+.ap-link { color: #1d4ed8; font-weight: 500; text-decoration: none; }
+.ap-link:hover { color: #1d4ed8; text-decoration: underline; }
+.ap-link:focus-visible, .ap-tag:focus-visible, .ap-dash:focus-visible, .ap-ico:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; border-radius: 2px; }
+.ap-rule-sep { width: .0625rem; height: 1.25rem; background: #9ca3af; }
+
+/* A. The line in the row: a second table row that belongs to the mailbox above it. Type of .fromEmail. */
+.email-accounts-table .table-organism-body > tr.ap-has-line > td { padding-bottom: 0; border-bottom: 0 !important; }
+.email-accounts-table .table-organism-body > tr.ap-line-row > td { padding: .25rem 0 .5rem; border-top: 0 !important; }
+.email-accounts-table .table-organism-body > tr.ap-line-row > td:first-of-type { position: static; padding-left: 0 !important; padding-right: 0 !important; }
+.ap-line { position: sticky; left: 7.6875rem; display: flex; align-items: flex-start; gap: .375rem; width: fit-content; max-width: calc(100vw - 3.5rem - 3rem - 7.6875rem - 4rem); margin-left: 7.625rem; white-space: normal; color: #4b5563; font-size: .75rem; font-weight: 500; line-height: 1.125rem; }
+.ap-line strong { flex-shrink: 0; color: #1f2937; font-weight: 600; }
+.ap-attn-ico { flex-shrink: 0; background: var(--ap-attn) center / 1rem no-repeat; }
+.ap-alert .shd-alert--description strong { font-weight: 600; }
+
+/* B. Tag in the name cell: geometry of production's .default-email-badge, colours of .bs-tag-gray-2 / .bs-tag-orange-2 */
+.ap-tag { position: relative; display: inline-flex; align-items: center; height: 1.125rem; padding: 0 .5rem; border-radius: 6.25rem; background: #e5e7eb; color: #1f2937; font-size: .75rem; font-weight: 400; line-height: 1.125rem; white-space: nowrap; cursor: default; }
+.ap-tag--attn { background: #fed7aa; }
+.ap-dash { position: relative; cursor: default; }
+.ap-tip { top: 100%; left: 50%; transform: translateX(-50%); width: max-content; padding: .4rem 0; opacity: 1 !important; pointer-events: none; }
+.ap-tip .arrow { left: calc(50% - .4rem); }
+.ap-tip .arrow::before { border-bottom-color: #1f2937; }
+.ap-tip .tooltip-inner { display: block; max-width: 15rem; white-space: normal; }
+
+/* C. Icon in production's status-icon slot (.sender-name-field--inner .status is 1rem) and the panel */
+.ap-ico { flex-shrink: 0; width: 1rem; height: 1rem; padding: 0; border: 0; background: center / 1rem no-repeat; cursor: pointer; }
+.ap-ico-pause { background-image: var(--ap-pause); }
+.ap-ico-info { background-image: var(--ap-info); }
+.ap-ico-attn { background-image: var(--ap-attn); }
+.ap-panel .modal-body { height: auto; flex: 1 1 auto; }
+.ap-panel .close { display: flex; align-items: center; justify-content: center; }
+.ap-panel-rule { margin: 0 0 1.5rem; color: #1f2937; font-size: .875rem; font-weight: 400; line-height: 1.25rem; }
+.ap-group { margin: 0 0 1.5rem; }
+.ap-group:last-child { margin-bottom: 0; }
+.ap-group h3 { margin: 0 0 .25rem; color: #6b7280; font-size: .75rem; font-weight: 700; line-height: 1.25rem; }
+.ap-item { padding: .75rem 0; border-top: .0625rem solid #f3f4f6; }
+.ap-item-head { display: flex; align-items: baseline; gap: .5rem; }
+.ap-item-name { color: #1f2937; font-size: .875rem; font-weight: 600; line-height: 1.25rem; }
+.ap-item-email { color: #4b5563; font-size: .75rem; font-weight: 500; line-height: 1.125rem; }
+.ap-item-line { margin: .25rem 0 0; color: #1f2937; font-size: .875rem; font-weight: 400; line-height: 1.25rem; }
+body.ap-panel-closed .ap-panel, body.ap-panel-closed .ap-panel-backdrop { display: none !important; }
+
+/* Filters panel: react-select paints its own base styles at runtime, so these stand in for them (assumed) */
+.ap-select { position: relative; }
+.ap-select-control { display: flex; align-items: center; justify-content: space-between; min-height: 2.375rem; padding: .125rem .5rem; border: .0625rem solid #d1d5db; border-radius: .25rem; }
+.ap-select-control--open { border-color: #1d4ed8; }
+.ap-select-chevron { width: 1rem; height: 1rem; background: var(--ap-chevron) center / 1rem no-repeat; }
+.ap-select-menu { position: absolute; top: 100%; left: 0; right: 0; z-index: 2; margin: .25rem 0 0; padding: .25rem 0; border-radius: .25rem; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 4px 11px rgba(0, 0, 0, .1); }
+.ap-select-option { padding: .5rem .75rem; color: #1f2937; font-size: .875rem; line-height: 1.25rem; }
+.ap-select-option--focus { background: #eff6ff; }
+
+/* Annotated copies only */
+.ap-annot [data-new] { outline: 1.5px dashed #c026d3; outline-offset: 3px; }
+.ap-legend { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 4000; padding: 4px 10px; border: 1.5px dashed #c026d3; border-radius: 4px; background: #fff; color: #86198f; font: 500 12px/16px Inter, sans-serif; }

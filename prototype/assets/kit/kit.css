@@ -1,0 +1,326 @@
+/* Safe actions prototype kit. Loaded after prod/index.css (production, verbatim).
+   Everything production does not have is prefixed nx- and tagged .nx-new in the markup.
+   Tokens follow the Saleshandy design system: Blue 700 #1D4ED8, Gray 800 #1F2937,
+   Gray 500 #6B7280, Gray 200 #E5E7EB, Red 700 #B91C1C (production's own danger red),
+   type 12/14/16/20/24 with 16/20/22/24 leading. */
+
+:root {
+  --nx-blue: #1d4ed8;
+  --nx-blue-800: #1e40af;
+  --nx-blue-50: #eff6ff;
+  --nx-blue-100: #dbeafe;
+  --nx-text: #1f2937;
+  --nx-text-2: #6b7280;
+  --nx-text-3: #9ca3af;
+  --nx-border: #e5e7eb;
+  --nx-border-2: #d1d5db;
+  --nx-gray-50: #f9fafb;
+  --nx-gray-100: #f3f4f6;
+  --nx-red: #b91c1c;
+  --nx-red-800: #991b1b;
+  --nx-red-50: #fef2f2;
+  --nx-red-100: #fee2e2;
+  --nx-red-200: #fecaca;
+  --nx-green: #047857;
+  --nx-green-bg: #d1fae5;
+  --nx-demo: #1f2937;
+  --nx-demo-h: 44px;
+  color-scheme: light;
+}
+
+html, body { height: 100%; margin: 0; }
+body { font-family: Inter, sans-serif; background: #fff; color: var(--nx-text); overflow: hidden; -webkit-font-smoothing: antialiased; }
+.nx-page-scroll body, body.nx-page-scroll { overflow: auto; }
+
+/* ───────── demo bar ───────── */
+.nx-demo { min-height: 44px; box-sizing: border-box; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; padding: 6px 16px; background: var(--nx-demo); color: #fff; font-size: 12px; line-height: 16px; position: relative; z-index: 2100; white-space: nowrap; }
+.nx-demo > * { flex-shrink: 0; }
+.nx-demo a.nx-demo-back { color: #d1d5db; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.nx-demo a.nx-demo-back:hover { color: #fff; }
+.nx-demo .nx-demo-sep { width: 1px; height: 20px; background: rgba(255,255,255,.18); flex-shrink: 0; }
+.nx-demo .nx-demo-ctl { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.nx-demo .nx-demo-t { color: #9ca3af; font-weight: 500; }
+.nx-demo .nx-seg { display: inline-flex; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; overflow: hidden; }
+.nx-demo .nx-seg button { background: none; border: 0; color: #d1d5db; padding: 4px 10px; font: 500 12px/16px Inter, sans-serif; cursor: pointer; }
+.nx-demo .nx-seg button + button { border-left: 1px solid rgba(255,255,255,.12); }
+.nx-demo .nx-seg button[aria-pressed="true"] { background: rgba(255,255,255,.16); color: #fff; }
+.nx-demo .nx-seg button:focus-visible, .nx-demo .nx-tg:focus-within, .nx-demo a:focus-visible { outline: 2px solid #93c5fd; outline-offset: 1px; }
+.nx-demo .nx-tg { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: #d1d5db; font-weight: 500; flex-shrink: 0; margin: 0; }
+.nx-demo .nx-tg input { margin: 0; accent-color: #a78bfa; }
+.nx-demo .nx-demo-right { margin-left: auto; display: inline-flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.nx-demo .nx-key { display: inline-block; width: 14px; height: 10px; border: 2px dashed #a78bfa; border-radius: 3px; }
+
+/* "What's new": every element production does not have carries .nx-new */
+.nx-show-new .nx-new { outline: 2px dashed #8b5cf6 !important; outline-offset: 2px; }
+
+/* ───────── shell: production .app-sidebar + main.home-container + .page-header (50px) ───────── */
+.nx-stage { height: calc(100vh - var(--nx-demo-h)); position: relative; }
+.nx-stage > .nx-stage-row { height: 100%; }
+.nx-kit .home-container { height: 100%; min-height: 0; }
+.nx-kit .page-header { flex-shrink: 0; }
+.nx-page-title { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--nx-text); white-space: nowrap; }
+.nx-body { flex: 1; min-height: 0; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+.nx-body.nx-scroll { overflow: auto; display: block; }
+.app-sidebar a, .app-sidebar a:hover { text-decoration: none; }
+@media (max-width: 600px) {
+  .nx-kit .app-sidebar { display: none; }
+  .nx-kit .home-container { margin-left: 0; width: 100%; }
+}
+
+/* dev notes drawer */
+.nx-dev { position: absolute; top: 0; right: 0; bottom: 0; width: 440px; max-width: 100%; background: #fff; border-left: 1px solid var(--nx-border); box-shadow: -8px 0 24px rgba(17,24,39,.08); z-index: 1200; display: flex; flex-direction: column; box-sizing: border-box; }
+.nx-dev[hidden] { display: none; }
+.nx-dev-hd { display: flex; align-items: center; gap: 8px; height: 50px; flex-shrink: 0; padding: 0 16px 0 24px; border-bottom: 1px solid var(--nx-border); }
+.nx-dev-hd h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+.nx-dev-hd button { margin-left: auto; width: 32px; height: 32px; border: 0; background: none; border-radius: 4px; cursor: pointer; color: var(--nx-text-2); display: flex; align-items: center; justify-content: center; }
+.nx-dev-hd button:hover { background: var(--nx-gray-100); color: var(--nx-text); }
+.nx-dev-bd { flex: 1; overflow: auto; padding: 16px 24px 24px; }
+.nx-dev-intro { margin: 0 0 16px; font-size: 14px; line-height: 20px; color: var(--nx-text-2); }
+.nx-dev-row { border: 1px solid var(--nx-border); border-radius: 6px; padding: 12px 16px; margin-bottom: 12px; }
+.nx-dev-row h3 { margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+.nx-dev-row h3 .nx-dev-n { color: var(--nx-text-2); font-weight: 500; flex-shrink: 0; }
+.nx-dev-row dl { margin: 0; display: grid; grid-template-columns: 88px 1fr; gap: 6px 12px; font-size: 12px; line-height: 16px; }
+.nx-dev-row dt { color: var(--nx-text-2); font-weight: 500; }
+.nx-dev-row dd { margin: 0; color: var(--nx-text); min-width: 0; overflow-wrap: anywhere; }
+.nx-dev-row dd a { color: var(--nx-blue); text-decoration: none; }
+.nx-dev-row dd a:hover { text-decoration: underline; }
+.nx-dev-row dd a { display: block; margin-bottom: 2px; }
+.nx-dev-row dd.nx-inline a { display: inline; }
+.nx-pill { display: inline-block; padding: 0 6px; border-radius: 4px; background: var(--nx-gray-100); color: var(--nx-text); font-weight: 500; margin-right: 4px; }
+.nx-dev-sub { font-size: 12px; line-height: 16px; color: var(--nx-text-2); margin: 20px 0 8px; font-weight: 600; }
+.nx-dev-list { margin: 0; padding-left: 16px; font-size: 12px; line-height: 16px; color: var(--nx-text); }
+.nx-dev-list li { margin-bottom: 6px; }
+
+/* ───────── tooltip (production .tooltip markup, positioned by kit.js) ───────── */
+.nx-tip.tooltip { opacity: 1; pointer-events: none; position: fixed; z-index: 3000; }
+.nx-tip.tooltip .tooltip-inner { max-width: 240px; }
+
+/* ───────── bulk bar (pattern B) ───────── */
+.nx-bulk { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1 1 auto; }
+.nx-bulk .nx-bulk-safe { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.nx-act { height: 32px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px 0 8px; border: 0; border-radius: 4px; background: transparent; color: var(--nx-text-2); font: 500 14px/20px Inter, sans-serif; white-space: nowrap; cursor: pointer; transition: background-color .2s, color .2s; flex-shrink: 0; }
+.nx-act i { font-size: 20px; line-height: 1; color: inherit; }
+.nx-act .sh-chevron-down { font-size: 16px; margin-left: -2px; }
+.nx-act:hover:not(:disabled), .nx-act[aria-expanded="true"] { background: var(--nx-blue-100); color: var(--nx-blue); }
+.nx-act:focus-visible { outline: 2px solid var(--nx-blue); outline-offset: 1px; }
+.nx-act:disabled { opacity: .35; cursor: not-allowed; }
+.nx-act.nx-icon-only { width: 32px; padding: 0; justify-content: center; }
+.nx-act.nx-risky { color: var(--nx-red); }
+.nx-act.nx-risky:hover:not(:disabled) { background: var(--nx-red-50); color: var(--nx-red); }
+.nx-act .nx-count { font-variant-numeric: tabular-nums; }
+.nx-bulk .divider-vertical.nx-bulk-div { margin: 0 8px; flex-shrink: 0; }
+
+/* ───────── popover menu (pattern C and "More") ───────── */
+.nx-menu { position: fixed; z-index: 1300; min-width: 200px; max-width: calc(100vw - 32px); box-sizing: border-box; background: #fff; border: 1px solid var(--nx-border); border-radius: 4px; box-shadow: 0 0 20px #000d381f; padding: 4px; }
+.nx-menu[hidden] { display: none; }
+.nx-menu .nx-mi { display: flex; align-items: flex-start; gap: 8px; width: 100%; box-sizing: border-box; padding: 8px 12px; border: 0; border-radius: 4px; background: none; text-align: left; cursor: pointer; font-family: Inter, sans-serif; color: var(--nx-text); }
+.nx-menu .nx-mi i { font-size: 20px; line-height: 20px; color: var(--nx-text-2); flex-shrink: 0; }
+.nx-menu .nx-mi:hover:not([aria-disabled="true"]), .nx-menu .nx-mi:focus-visible { background: var(--nx-gray-100); outline: 0; }
+.nx-menu .nx-mi .nx-mi-t { display: flex; flex-direction: column; min-width: 0; }
+.nx-menu .nx-mi b { font-size: 14px; line-height: 20px; font-weight: 500; }
+.nx-menu .nx-mi small { font-size: 12px; line-height: 16px; color: var(--nx-text-2); white-space: normal; }
+.nx-menu .nx-mi[aria-disabled="true"] { cursor: not-allowed; }
+.nx-menu .nx-mi[aria-disabled="true"] b, .nx-menu .nx-mi[aria-disabled="true"] i { opacity: .35; }
+.nx-menu .nx-mi.nx-danger b, .nx-menu .nx-mi.nx-danger i { color: var(--nx-red); }
+.nx-menu .nx-mi.nx-danger:hover:not([aria-disabled="true"]) { background: var(--nx-red-50); }
+.nx-menu .nx-mhr { height: 1px; background: var(--nx-border); margin: 4px 0; }
+
+/* ───────── selection banner (pattern A): production .prospect-selected-row-info, new copy ───────── */
+.nx-banner-text { font-size: 12px; line-height: 20px; color: var(--nx-text); }
+.nx-banner-text b { font-weight: 600; }
+.nx-banner-link { font-size: 12px; line-height: 20px; font-weight: 600; color: var(--nx-blue); cursor: pointer; background: none; border: 0; padding: 0; font-family: Inter, sans-serif; }
+.nx-banner-link:hover { text-decoration: underline; }
+.nx-banner-link:focus-visible { outline: 2px solid var(--nx-blue); outline-offset: 2px; border-radius: 2px; }
+.prospect-selected-row-info .nx-banner-row { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; row-gap: 4px; }
+
+/* ───────── dialog: direction R (shell, ledger, stake, typed word, states) ─────────
+   Numbers from modal-redesign/explore/_build-R.py (polish pass, 4px grid). Scoped to .nx-dialog,
+   so production's own ConfirmationModalV3 ("Today" dialogs) is untouched. */
+.nx-modal-root { position: static; }
+.nx-modal-root .nx-scrim { position: fixed; inset: 0; z-index: 1040; background: rgba(31, 41, 55, .5); opacity: 0; transition: opacity .15s ease; }
+.nx-modal-root .nx-modal { position: fixed; inset: 0; z-index: 1050; display: flex; align-items: center; justify-content: center; padding: 24px; overflow: auto; width: auto; height: auto; opacity: 0; transition: opacity .15s ease; outline: 0; }
+.nx-modal-root.show .nx-scrim, .nx-modal-root.show .nx-modal { opacity: 1; }
+/* dialogs sit under the demo bar so scenario controls stay usable */
+.nx-kit .nx-modal-root .nx-scrim, .nx-kit .nx-modal-root .nx-modal { top: var(--nx-demo-h); }
+
+.nx-dialog { width: 440px; max-width: 100%; max-height: 100%; display: flex; flex-direction: column; margin: auto; padding: 24px 0; box-sizing: border-box; background: #fff; border-radius: 4px; box-shadow: 0 4px 12px rgba(0, 0, 0, .15); color: #1f2937; font: 400 14px/20px Inter, system-ui, sans-serif; text-align: left; outline: 0; }
+.nx-dialog *, .nx-dialog *::before, .nx-dialog *::after { box-sizing: border-box; }
+.nx-dialog .nx-dlg-h { flex: none; display: flex; align-items: flex-start; gap: 8px; padding: 0 24px; }
+.nx-dialog .nx-dlg-h h2 { margin: 0; font: 600 16px/24px Inter, sans-serif; color: #1f2937; letter-spacing: 0; overflow-wrap: anywhere; }
+.nx-dialog .nx-dlg-ic { flex: none; display: block; width: 20px; height: 20px; margin-top: 2px; overflow: hidden; font-size: 20px; line-height: 20px; text-align: center; color: #6b7280 !important; }
+.nx-dialog .nx-dlg-ic::before { display: block; width: 20px; height: 20px; font-size: 20px; line-height: 20px; color: inherit !important; }
+.nx-dialog.nx-red .nx-dlg-ic { color: #b91c1c !important; }
+.nx-dialog .nx-dlg-mask { background: currentColor; -webkit-mask: var(--nx-ic) center / contain no-repeat; mask: var(--nx-ic) center / contain no-repeat; }
+/* title to body 12 | between groups 16 | body to footer 24 */
+.nx-dialog .nx-dlg-b { flex: 0 1 auto; min-height: 0; overflow: auto; margin-top: 8px; padding: 4px 24px; scrollbar-width: thin; scrollbar-color: #d1d5db transparent; }
+.nx-dialog .nx-dlg-b > * { margin: 0; }
+.nx-dialog .nx-dlg-b > * + * { margin-top: 16px; }
+.nx-dialog .nx-dlg-b p { font: 400 14px/20px Inter, sans-serif; color: #1f2937; }
+.nx-dialog .nx-dlg-b p.nx-note { color: #6b7280; }
+.nx-dialog .nx-dlg-b > p + p.nx-note { margin-top: 4px; }
+.nx-dialog .nx-dlg-f { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; column-gap: 24px; row-gap: 12px; margin-top: 20px; padding: 0 24px; }
+.nx-dialog .nx-dlg-fl { margin-right: auto; font: 400 14px/20px Inter, sans-serif; color: #1f2937; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nx-dialog .nx-dlg-fl[hidden] { display: none; }
+.nx-dialog .nx-dlg-fl.is-undo { font-weight: 500; }
+.nx-dialog .nx-dlg-fl.is-short { color: #b91c1c; }
+.nx-dialog .nx-dlg-fl.is-count { color: #6b7280; }
+.nx-dialog .nx-dlg-btns { display: flex; gap: 16px; flex: none; margin-left: auto; }
+
+/* buttons: production shd-button numbers, pinned so no page-scoped rule leaks in */
+.nx-dialog .shd-button { position: relative; display: inline-flex; align-items: center; justify-content: center; width: auto; min-width: 0; height: 32px; margin: 0; padding: 6px 16px; border: 0; border-radius: 4px; font: 500 14px/20px Inter, sans-serif; white-space: nowrap; cursor: pointer; box-shadow: none; outline: 0; opacity: 1; transition: background-color .2s ease, border-color .2s ease; }
+.nx-dialog .shd-button--primary { background: #1d4ed8; color: #fff; }
+.nx-dialog .shd-button--primary:hover:not(:disabled) { background: #1e40af; }
+.nx-dialog .shd-button--danger { background: #b91c1c; color: #fff; }
+.nx-dialog .shd-button--danger:hover:not(:disabled) { background: #991b1b; }
+.nx-dialog .shd-button--secondary { min-width: 80px; padding: 5px 16px; background: #fff; color: #6b7280; border: 1px solid #e5e7eb; }
+.nx-dialog .shd-button--secondary:hover:not(:disabled) { background: #f3f4f6; color: #6b7280; border-color: #e5e7eb; }
+.nx-dialog .shd-button:disabled { opacity: .35; cursor: not-allowed; }
+/* locked is grey, blue and red alike (R polish pass) */
+.nx-dialog .shd-button--primary:disabled, .nx-dialog .shd-button--danger:disabled { opacity: 1; background: #e5e7eb; color: #9ca3af; }
+.nx-dialog .shd-button[aria-busy="true"] { opacity: 1; cursor: progress; padding-left: 0; padding-right: 0; gap: 6px; }
+.nx-dialog .shd-button--primary[aria-busy="true"] { background: #1d4ed8; color: #fff; }
+.nx-dialog .shd-button--danger[aria-busy="true"] { background: #b91c1c; color: #fff; }
+.nx-dialog .shd-button .shd-loader { position: relative; left: auto; top: auto; margin: 0; flex: none; width: 16px; height: 16px; }
+/* focus ring: 2px blue, 2px offset, on every control (red buttons and radios too), keyboard only. Text fields show the blue border instead. */
+.nx-dialog :is(button, input[type=radio], input[type=checkbox], select, [tabindex="0"]):focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+.nx-dialog .bs-checkbox-input:focus-visible ~ .bs-checkbox-inner { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+
+/* fields: label 14/20 body colour, 8px above a 32px field */
+.nx-dialog .nx-field, .nx-dialog .nx-typed, .nx-dialog .nx-extra-field { display: flex; flex-direction: column; gap: 8px; }
+.nx-dialog .nx-typed-label, .nx-dialog .nx-field > label, .nx-dialog .nx-field > .nx-label { display: block; margin: 0; font: 400 14px/20px Inter, sans-serif; color: #1f2937; }
+.nx-dialog .nx-typed-label b { font-weight: 600; }
+.nx-dialog .nx-in, .nx-dialog .nx-field input[type="password"], .nx-dialog .nx-field input[type="text"], .nx-dialog .nx-field input[type="number"], .nx-dialog .nx-field select { display: block; width: 100%; height: 32px; margin: 0; padding: 5px 12px; border: 1px solid #d1d5db; border-radius: 4px; background: #fff; box-shadow: none; outline: 0; font: 400 14px/20px Inter, sans-serif; color: #1f2937; caret-color: #1d4ed8; transition: border-color .2s ease; }
+.nx-dialog .nx-in::placeholder { color: #9ca3af; opacity: 1; }
+.nx-dialog .nx-in:hover, .nx-dialog .nx-in:focus, .nx-dialog .nx-field input:hover, .nx-dialog .nx-field input:focus, .nx-dialog .nx-field select:focus { border-color: #1d4ed8; box-shadow: none; }
+.nx-dialog .nx-in:disabled, .nx-dialog .nx-field input:disabled { background: #f9fafb; border-color: #d1d5db; color: #6b7280; }
+.nx-dialog .nx-field.nx-invalid input { border-color: #b91c1c; }
+.nx-dialog .nx-field .nx-field-err { margin-top: -4px; font: 400 12px/16px Inter, sans-serif; color: #b91c1c; }
+.nx-dialog .nx-field .nx-field-err[hidden] { display: none; }
+.nx-dialog .nx-provider-btn { height: 32px; display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border: 1px solid #e5e7eb; border-radius: 4px; background: #fff; font: 500 14px/20px Inter, sans-serif; color: #1f2937; cursor: pointer; align-self: flex-start; }
+.nx-dialog .nx-provider-btn:hover { background: #f9fafb; }
+.nx-dialog .nx-provider-btn.nx-done, .nx-dialog .nx-provider-btn.nx-done:hover { border-color: #e5e7eb; background: #fff; color: #1f2937; cursor: default; }
+.nx-dialog .nx-provider-btn:disabled { opacity: 1; }
+
+/* impact content */
+.nx-impact { display: flex; flex-direction: column; gap: 16px; }
+.nx-impact p { margin: 0; }
+.nx-consequence { color: #1f2937; }
+.nx-note { color: #6b7280; }
+.nx-breakdown:empty { display: none; }
+/* body facts live in one <p class="nx-body">; a way-back line is its own <p>, 16px below. Only a ledger sits 12 above its sentence. */
+.nx-impact > .nx-rows + p, .nx-breakdown:has(> .nx-rows) + p { margin-top: -4px; }
+/* error: plain red text, last in the body */
+.nx-dialog .nx-er, .nx-dialog .nx-dlg-b p.nx-er, .nx-dialog .nx-dlg-b .nx-er p { color: #b91c1c; }
+.nx-dialog .nx-er[hidden] { display: none; }
+.nx-dialog .nx-er b { font-weight: 400; }
+.nx-loadfail { color: #6b7280; font-size: 14px; line-height: 20px; }
+
+/* ledger: unboxed rows, hairlines, tabular figures */
+.nx-rows { margin: 0; padding: 0; border: 0; }
+.nx-rows .nx-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0; padding: 6px 0; box-shadow: inset 0 1px 0 #e5e7eb; font-size: 14px; line-height: 20px; }
+.nx-rows .nx-row:first-child { padding-top: 0; box-shadow: none; }
+.nx-rows .nx-row:last-child { padding-bottom: 0; }
+.nx-rows .nx-row dt { min-width: 0; margin: 0; color: #1f2937; font-weight: 400; }
+.nx-rows .nx-row dd { flex: none; margin: 0; color: #1f2937; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.nx-rows .nx-row.nx-sub dt { padding-left: 16px; color: #6b7280; }
+.nx-rows .nx-row.nx-sub dd { font-weight: 500; color: #6b7280; }
+.nx-rows .nx-row.nx-total dt, .nx-rows .nx-row.nx-total dd { font-weight: 600; }
+.nx-rows .nx-row.nx-short dd { color: #b91c1c; }
+.nx-rows .react-loading-skeleton { width: 40px; height: 12px; display: block; border-radius: 4px; margin: 4px 0; }
+.nx-rows .nx-row .nx-skel-l { width: 168px; height: 12px; }
+.nx-cost .nx-cost-one b { font-weight: 400; }
+
+/* blocked: names of what is in the way */
+.nx-dialog .nx-blocked-list { list-style: none; margin: 0; padding: 0; }
+.nx-dialog .nx-blocked-list li { font: 500 14px/20px Inter, sans-serif; color: #1f2937; }
+.nx-dialog .nx-blocked-list li + li { margin-top: 4px; }
+
+@media (max-width: 600px) {
+  .nx-dialog .nx-dlg-btns { width: 100%; }
+  .nx-dialog .nx-dlg-btns .shd-button { flex: 1; }
+}
+
+/* ───────── picker (K7, rule 13): one picker for radio and checkbox rows ─────────
+   unboxed 36px rows, #E5E7EB hairlines between rows, 16px control, 8px gap, meta right in #6B7280, no chips, no bullets.
+   .nx-picklist is kept as an alias so older page markup (label > input + .nx-pk-name + .nx-pk-meta) renders the same. */
+.nx-pk, .nx-picklist { margin: 0; padding: 0; border: 0; min-width: 0; }
+.nx-pk.nx-pk-scroll, .nx-picklist.nx-pk-scroll { max-height: 198px; overflow: auto; scrollbar-width: thin; scrollbar-color: #d1d5db transparent; }
+.nx-pk label, .nx-picklist label { display: flex; align-items: center; gap: 8px; height: 36px; margin: 0; padding: 0; font: 400 14px/20px Inter, sans-serif; color: #1f2937; cursor: pointer; background: none; }
+.nx-pk label + label, .nx-picklist label + label { border-top: 1px solid #e5e7eb; }
+.nx-pk label:hover, .nx-picklist label:hover { background: none; }
+.nx-pk .nx-pk-name, .nx-picklist .nx-pk-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nx-pk .nx-pk-meta, .nx-picklist .nx-pk-meta { flex: none; margin-left: auto; font: 400 14px/20px Inter, sans-serif; color: #6b7280; }
+.nx-pk label.nx-off, .nx-picklist label.nx-off { cursor: not-allowed; }
+.nx-pk label.nx-off .nx-pk-name, .nx-picklist label.nx-off .nx-pk-name { color: #6b7280; }
+.nx-ck, .nx-pk input, .nx-picklist input { -webkit-appearance: none; appearance: none; flex: none; position: static; width: 16px; height: 16px; margin: 0; padding: 0; border: 1px solid #9ca3af; border-radius: 4px; background: #fff center / 12px 12px no-repeat; cursor: pointer; outline: 0; box-shadow: none; opacity: 1; transition: border-color .2s ease, background-color .2s ease; }
+.nx-pk input[type=radio], .nx-picklist input[type=radio], .nx-ck[type=radio] { border-radius: 50%; }
+.nx-ck:hover, .nx-pk input:hover, .nx-picklist input:hover { border-color: #1d4ed8; }
+.nx-ck[type=checkbox]:checked, .nx-pk input[type=checkbox]:checked, .nx-picklist input[type=checkbox]:checked { border-color: #1d4ed8; background-color: #1d4ed8; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.2 5 8.6l4.5-5'/%3E%3C/svg%3E"); }
+.nx-ck[type=radio]:checked, .nx-pk input[type=radio]:checked, .nx-picklist input[type=radio]:checked { border-color: #1d4ed8; background-color: #fff; background-image: radial-gradient(circle at center, #1d4ed8 0 4px, transparent 4.5px); background-size: 100% 100%; }
+.nx-ck:disabled, .nx-pk input:disabled, .nx-picklist input:disabled { border-color: #d1d5db; background-color: #f9fafb; cursor: not-allowed; }
+.nx-ckl { display: flex; align-items: flex-start; gap: 8px; margin: 0; font: 400 14px/20px Inter, sans-serif; color: #1f2937; cursor: pointer; }
+.nx-ckl .nx-ck { margin-top: 2px; }
+/* production checkbox kept inside a dialog (Pause: subsequences too): R's 16px rounded box, 8px gap */
+.nx-dialog .bs-checkbox-wrapper { padding: 0; gap: 8px; background: none; }
+.nx-dialog .bs-checkbox-wrapper:hover { background: none; }
+.nx-dialog .bs-checkbox { position: relative; width: 16px; height: 16px; min-width: 16px; padding: 0; margin: 0; flex: none; }
+.nx-dialog .bs-checkbox .bs-checkbox-inner { width: 16px; height: 16px; min-width: 16px; border-radius: 4px; }
+.nx-dialog .bs-checkbox-wrapper .bs-checkbox-input:checked ~ .bs-checkbox-inner { background-color: #1d4ed8; border-color: #1d4ed8; }
+.nx-dialog .bs-checkbox .bs-checkbox-inner.bs-checkbox-inner::after { width: 5px; height: 9px; left: 5px; top: 1px; }
+.nx-dialog .bs-checkbox-wrapper .checkbox-label-text { margin-left: 0; padding: 0 !important; }
+/* downgrade: the sequences that pause, named. Same rows as the picker, no controls. */
+.nx-list-title { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--nx-text-2); margin-bottom: -8px !important; }
+.nx-namelist { list-style: none; margin: 0; padding: 0; border: 0; max-height: 198px; overflow: auto; scrollbar-width: thin; scrollbar-color: #d1d5db transparent; }
+.nx-namelist li { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0; font: 400 14px/20px Inter, sans-serif; color: #1f2937; }
+.nx-namelist li + li { border-top: 1px solid #e5e7eb; }
+.nx-namelist .nx-pk-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nx-namelist .nx-pk-meta { flex: none; font: 400 14px/20px Inter, sans-serif; color: #6b7280; }
+.nx-namelist:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+
+/* ───────── undo toast (pattern H) on production .message-container ───────── */
+.nx-toasts.bs-message-container .bs-message.bottom { bottom: 24px; }
+.nx-toasts .message-container { opacity: 1; gap: 0; }
+.nx-toasts .message-container .message-desc { white-space: nowrap; }
+.nx-toasts .message-container .message-undo { background: none; border: 0; padding: 0 2px; border-radius: 2px; }
+.nx-toasts .message-container .message-undo:focus-visible { outline: 2px solid var(--nx-blue); outline-offset: 2px; }
+.nx-ring { width: 20px; height: 20px; margin-left: 12px; flex-shrink: 0; display: block; }
+.nx-ring circle { fill: none; stroke-width: 2.5; }
+.nx-ring .nx-ring-bg { stroke: #a7f3d0; }
+.nx-ring .nx-ring-fg { stroke: var(--nx-green); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+@media (max-width: 600px) {
+  .nx-toasts .message-container { max-width: calc(100vw - 32px); height: auto !important; min-height: 3rem; }
+  .nx-toasts .message-container .message-desc { white-space: normal; width: auto; }
+}
+
+/* motion: production entry animations play once; prefers-reduced-motion respected */
+.nx-settled, .nx-settled * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .nx-modal-root *, .nx-toasts * { animation: none !important; transition: none !important; } }
+
+
+/* ───────── critique fixes ───────── */
+.nx-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* the banner row is reserved while nothing is selected, so the table does not jump */
+.nx-banner-ph { visibility: hidden; pointer-events: none; }
+/* Undo: the visual stays 40x20; the hit area grows to 48x32 */
+.nx-toasts .message-container .message-undo { position: relative; }
+.nx-toasts .message-container .message-undo::after { content: ''; position: absolute; inset: -6px -4px; }
+/* neutral toast: prototype stubs, never green */
+.nx-toasts .message-container.nx-toast-info { background: var(--nx-gray-100); }
+.nx-toasts .message-container.nx-toast-info .message-desc { color: #374151; }
+main.home-container:focus { outline: none; }
+@media (max-width: 600px) {
+  /* a long sequence name shrinks to an ellipsis instead of pushing the bell and avatar off the page (page was 505px wide at 390) */
+  .nx-kit .page-header.row { flex-wrap: nowrap !important; flex-direction: row !important; }
+  .nx-kit .page-header.row > .p-0:first-child { min-width: 0; flex: 1 1 0 !important; width: auto; max-width: none; }
+  .nx-kit .page-header .header-with-notification, .nx-kit .page-header .header-with-notification > .d-flex { min-width: 0; max-width: 100%; }
+  .nx-kit .page-header .sequence-name--input { text-overflow: ellipsis; }
+}
+@media (max-width: 600px) {
+  /* the changelog bolt is the least needed icon at phone width: dropping it leaves the sequence name room (bell and avatar stay) */
+  .nx-kit .page-header > .w-auto > .ml-3:first-child { display: none; }
+}
+
+
+/* focus ring only after keyboard use (R: data-open=keyboard); a pointer open or a click shows none */
+.nx-dialog[data-open=pointer] :is(button, input, select, [tabindex]):is(:focus, :focus-visible), .nx-dialog[data-open=pointer] .bs-checkbox-input:focus-visible ~ .bs-checkbox-inner { outline: none; box-shadow: none; }
+.nx-dialog .nx-dlg-b p { text-wrap: pretty; }
