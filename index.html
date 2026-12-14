@@ -158,6 +158,7 @@ tr:hover td{background:var(--bg-secondary)}
 <a class="toc-l3" href="#6-2-email-accounts-page"><span class="toc-num">6.2</span>Email Accounts page</a>
 <a class="toc-l3" href="#6-3-turning-on-a-low-score-email-account"><span class="toc-num">6.3</span>Turning on a low-score email account</a>
 <a class="toc-l3" href="#6-4-a-sequence-s-sender-list"><span class="toc-num">6.4</span>A sequence&#x27;s sender list</a>
+<a class="toc-l3" href="#6-5-public-api-and-mcp-deliverability-score"><span class="toc-num">6.5</span>Public API and MCP: Deliverability Score</a>
 <a class="toc-l2" href="#7-reconciliation-with-existing-behaviour"><span class="toc-num">7</span>Reconciliation with existing behaviour</a>
 <a class="toc-l2" href="#8-cross-cutting"><span class="toc-num">8</span>Cross-cutting</a>
 <a class="toc-l2" href="#9-implementation-notes"><span class="toc-num">9</span>Implementation notes</a>
@@ -176,7 +177,7 @@ tr:hover td{background:var(--bg-secondary)}
 
 <section id="1-problem" class="sec"><div class="sec-head"><span class="sec-num">1</span><h2>Problem</h2></div>
 <p><strong>What users do.</strong> Customers running many email accounts across many sequences have to check each account's Deliverability Score on the Email Accounts page by hand to catch one that is dropping, then switch it off themselves. At 50 email accounts (one customer's setup, 10 Dec 2026) that check cannot keep up, so customers have asked for a low-score account to stop sending on its own.</p>
-<p><strong>What actually happens.</strong> Nothing acts on the score. An email account with a falling score keeps sending outreach until someone notices, which hurts its own inbox placement and the reputation of other email accounts on the same domain.</p><div class="hr"></div>
+<p><strong>What actually happens.</strong> Nothing acts on the score. An email account with a falling score keeps sending outreach until someone notices, which hurts its own inbox placement and the reputation of other email accounts on the same domain. Customers who try to automate this through the MCP or the public API cannot: the Deliverability Score shown in the app comes from TrulyInbox, and neither the API nor the MCP returns it. Asked to check deliverability, the MCP falls back to the Setup and Inbox scores, which are configuration checks, not the score customers watch (code: API gateway main, 10 Dec 2026; MCP server main, 3 Dec 2026).</p><div class="hr"></div>
 </section>
 
 <section id="2-why-this-approach" class="sec"><div class="sec-head"><span class="sec-num">2</span><h2>Why this approach</h2></div>
@@ -210,6 +211,7 @@ tr:hover td{background:var(--bg-secondary)}
 <li>An account-level rule, off by default: when an email account's Deliverability Score drops below the customer's limit, pause its outreach until the score recovers. Warm-up keeps running.</li>
 <li>Every paused, resumed or skipped email account says what is happening, why and what happens next, on the Email Accounts page and in each sequence's sender list.</li>
 <li>Before the customer acts against the rule (turns it on with accounts below the limit, turns a low-score account on, turns the rule off with accounts paused), they see the consequence and choose. Healthy actions stay instant.</li>
+<li>The public API and the MCP return each email account's Deliverability Score, the same value as the Email Accounts column.</li>
 </ol>
 <p>Invariant in every state: an email account is paused, never removed, and no prospect is moved to a different email account.</p><div class="hr"></div>
 </section>
@@ -242,6 +244,10 @@ tr:hover td{background:var(--bg-secondary)}
 <tr>
 <td><span class="id-pill">U5</span></td>
 <td>As a user, I can see in a sequence's sender list which senders are paused and how many prospects wait on them</td>
+</tr>
+<tr>
+<td><span class="id-pill">U6</span></td>
+<td>As a customer using the MCP or the public API, I can read each email account's Deliverability Score, so my own tools and AI assistants see the number I see in the app</td>
 </tr>
 </tbody>
 </table></div><div class="hr"></div>
@@ -540,6 +546,53 @@ tr:hover td{background:var(--bg-secondary)}
 </tbody>
 </table></div>
 <p><strong>Explicitly out of scope:</strong> turning senders on or off from the sender list (users go to Email Accounts); notifications other than email and webhook (§8).</p></div>
+<div class="subsec" id="6-5-public-api-and-mcp-deliverability-score">
+<h3><span class="subsec-num">6.5</span>Public API and MCP: Deliverability Score</h3>
+<p><strong>What it's for.</strong> Customers who manage email accounts through the MCP (an AI assistant) or the public API need the same Deliverability Score the Email Accounts page shows. Today neither returns it.</p>
+<p><strong>What it must do.</strong></p>
+<ul>
+<li>Every API response and MCP tool that returns an email account returns its Deliverability Score: the list of email accounts, a single email account, a sequence's email accounts, and the email account stats call.</li>
+<li>The value is the same number the Email Accounts column shows for that account at that moment, as a whole-number percentage. When the account has no warm-up data, it is empty (null), never 0, so a tool cannot mistake "no data" for a 0% score.</li>
+<li>The MCP tool descriptions name it "Deliverability Score" and say it comes from warm-up, so an AI assistant uses it when asked about deliverability instead of the Setup or Inbox score.</li>
+<li>The public API documentation lists the new field with the same description.</li>
+</ul>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Case</th>
+<th>Expected</th>
+<th>P</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="id-pill">R-22</span></td>
+<td>Email account with a warm-up score of 62% in the app</td>
+<td>API list, single account, sequence email accounts and stats calls, and the matching MCP tools, all return 62</td>
+<td class="pri-cell"><span class="pri pri-P0">P0</span></td>
+</tr>
+<tr>
+<td><span class="id-pill">R-23</span></td>
+<td>Email account with no warm-up data</td>
+<td>Returns empty (null), not 0; the app column shows "-"</td>
+<td class="pri-cell"><span class="pri pri-P0">P0</span></td>
+</tr>
+<tr>
+<td><span class="id-pill">R-24</span></td>
+<td>Score changes in the app</td>
+<td>The next API or MCP call returns the new value</td>
+<td class="pri-cell"><span class="pri pri-P1">P1</span></td>
+</tr>
+<tr>
+<td><span class="id-pill">R-25</span></td>
+<td>MCP asked "check the deliverability score of my email accounts"</td>
+<td>The assistant answers with the Deliverability Score per account, not the Setup or Inbox score</td>
+<td class="pri-cell"><span class="pri pri-P1">P1</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Explicitly out of scope:</strong> turning auto-pause on or off, or changing the limit, through the API or MCP.</p></div>
 <div class="hr"></div>
 </section>
 
