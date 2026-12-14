@@ -86,9 +86,7 @@
       var el = els[0]; el.style.display = 'block'; el.removeAttribute('data-s');
       el.querySelector('h2').textContent = 'Turn on ' + a.email + '?';
       var ps = [];
-      ps.push('Its Deliverability Score is ' + x.score + '%, so more of its emails may land in spam' + (m.sib ? ' and hurt the ' + m.sib + ' other email ' + AP.plural(m.sib, 'account', 'accounts') + ' on ' + m.dom : '') + '.');
-      if (m.wait) ps.push(m.wait + ' prospects in ' + m.seqs + ' ' + AP.plural(m.seqs, 'sequence is', 'sequences are') + ' waiting on it.');
-      ps.push('Auto-pause skips it until the score reaches ' + S.limit + '%.');
+      ps.push('Its Deliverability Score is ' + x.score + '%, so more of its emails may land in spam.');
       el.querySelector('.confirmation-modal-v3--body__contents').innerHTML = ps.map(function (t) { return '<p>' + t + '</p>'; }).join('');
       var btns = el.querySelectorAll('.modal-footer button');
       function done() { close(); render(); }

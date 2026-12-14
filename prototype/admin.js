@@ -61,8 +61,7 @@
     open(APT.M_OFF, function (el, close) {
       el.querySelector('.confirmation-modal-v3--body__contents p').textContent = n + ' email ' + AP.plural(n, 'account is', 'accounts are') + ' auto-paused.';
       var sub = el.querySelector('.ap-sub');
-      sub.textContent = (pros ? pros + ' prospects in ' + seqs + ' ' + AP.plural(seqs, 'sequence is', 'sequences are') + ' waiting on ' + AP.plural(n, 'it', 'them') + '. ' : '') +
-        'With scores below ' + L + '%, more of ' + AP.plural(n, 'its', 'their') + ' emails may land in spam and hurt other email accounts on ' + AP.plural(n, 'its domain', 'their domains') + '.';
+      sub.textContent = AP.plural(n, 'Its score is', 'Their scores are') + ' below ' + L + '%, so more emails may land in spam.';
       var radios = el.querySelectorAll('.ap-radio'), mode = 'keep';
       function pick(i) {
         mode = i ? 'now' : 'keep';
