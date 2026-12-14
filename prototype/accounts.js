@@ -23,7 +23,7 @@
     if (filter === 'Paused') return !x.on;
     if (filter === 'Auto-paused') return AP.isAuto(a.id);
     if (filter === 'Disconnected') return false;
-    if (filter === 'Below limit') return x.score != null && x.score < S.limit;
+    if (filter === 'Below limit') return x.on && x.score != null && x.score < S.limit && x.st !== 'forced'; /* held by the mass-drop guard */
     return true;
   }
   function render() {

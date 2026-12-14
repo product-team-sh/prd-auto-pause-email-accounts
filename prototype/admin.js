@@ -8,12 +8,12 @@
     var n = AP.autoList().length, nested = '';
     if (S.on) {
       if (S.mass) nested = APT.GUARD;
-      else nested = note ? APT.EDIT.replace('{{NOTE}}', note) : '';
+      else nested = '';
     }
     box.innerHTML = APT.ROW.replace('{{CHK}}', S.on ? ' checked' : '').replace('{{VAL}}', S.limit).replace('{{NESTED}}', nested);
     var sw = box.querySelector('input[type=checkbox]'), inp = box.querySelector('.bs-input-number-input');
     sw.addEventListener('click', function (e) { e.preventDefault(); S.on ? askOff() : askOn(); });
-    function commit(v) { var r = AP.setLimit(v); if (r !== null) { note = ''; AP.toast(S.on ? 'Auto-pause limit updated. It applies from the next check.' : 'Auto-pause limit updated.'); } render(); }
+    function commit(v) { var r = AP.setLimit(v); if (r !== null) { note = ''; var k = S.on ? AP.belowList().length : 0; AP.toast(!S.on ? 'Auto-pause limit updated.' : k ? 'Auto-pause limit updated. ' + k + ' email ' + AP.plural(k, 'account', 'accounts') + ' will pause at the next check.' : 'Auto-pause limit updated. It applies from the next check.'); } render(); }
     inp.addEventListener('change', function () { commit(inp.value); });
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') inp.blur(); });
     box.querySelector('.bs-input-number-handler-up').addEventListener('click', function () { commit(Math.min(99, S.limit + 1)); });

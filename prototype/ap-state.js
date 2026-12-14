@@ -36,7 +36,7 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
   function byId(id) { return ACC.filter(function (a) { return a.id === id; })[0]; }
-  function isAuto(id) { var st = S.acc[id].st; return st === 'auto' || st === 'recov'; }
+  function isAuto(id) { var st = S.acc[id].st; return st === 'auto' || st === 'recov' || st === 'nulled'; }
   function autoList() { return ACC.filter(function (a) { return isAuto(a.id); }); }
   function belowList() {
     return ACC.filter(function (a) { var x = S.acc[a.id]; return x.on && x.score != null && x.score < S.limit && x.st !== 'forced'; });
@@ -48,6 +48,7 @@
       case 'recov': return 'Auto-paused. Resumes on 14 Dec if the score stays at ' + L + '% or above.';
       case 'resumed': return 'Auto-resumed on 9 Dec.';
       case 'forced': if (!S.on) return ''; return 'Turned on by you. Auto-pause skips it until the score reaches ' + L + '%.';
+      case 'nulled': return "Auto-paused. No warm-up data now, so it won't resume on its own.";
       case 'you': return 'Paused by you.';
       case 'kept': return 'Paused while auto-pause was on.';
     }
