@@ -52,7 +52,7 @@ Data requirement: A2 to A5 need each monitored account's score per check, kept f
 | A2 | Account has 4 or more monitored accounts AND more than half of them would newly pause in this check (active, score < limit, not A6) | Pause none of the new ones. Accounts already auto-paused stay paused. Record a mass-drop event. Show S6. Notify owner and admins. Hold only once: if the same accounts are still below the limit at the next check, pause them (A3) and send the normal digest. The guard does not apply to the confirmed first run or to a limit change by the user |
 | A3 | Account active, score < limit, not in skip state (A6) | Pause with reason auto-pause (S2) |
 | A4 | Account auto-paused, score >= limit on 3 consecutive daily checks | Resume (S3). Resume each sequence whose current pause reason is the new sequence reason (§6.4) for this account |
-| A5 | Account auto-paused, score >= limit but < 3 days | Keep paused (S2a, show resume date) |
+| A5 | Account auto-paused, score >= limit but fewer than 3 checks | Keep paused (S2a, show resume date) |
 | A6 | User turned it on anyway while score < limit (S4), from any entry point | Skip until score >= limit; then clear skip so a later drop pauses it again |
 | A7 | Account auto-paused and its score is null (warm-up off or no data) | Stay paused; show S2b; never auto-resume while null |
 | A8 | The Saleshandy account loses its TrulyInbox integration while the rule is on | Treat as turning the rule off with keep paused: auto-paused accounts go to S8; stop checks; the section is hidden |
@@ -62,7 +62,7 @@ Turning the rule on (UI): if any accounts are below the limit, confirm first, th
 Turning the rule off (UI): user chooses keep paused (accounts go to S8, never auto-resumed) or turn on now (accounts resume, no line).
 Limit change: takes effect at the next check.
 
-Counting "3 consecutive daily checks": one check per day. A check that does not run, or returns a null score, neither counts nor resets the streak. A check with score < limit resets it. A limit change by the user restarts every streak from that check. S2a `{date}` = the date of the third qualifying check if the streak continues.
+Counting "3 consecutive daily checks" (fixed, not a setting): one check per day. A check that does not run, or returns a null score, neither counts nor resets the streak. A check with score < limit resets it. A limit change by the user restarts every streak from that check. S2a `{date}` = the date of the third qualifying check if the streak continues.
 
 Score storage: store each TrulyInbox-linked account's score every day whether the rule is on or off. Until an account's first check, surfaces show the live TrulyInbox read.
 
@@ -100,10 +100,11 @@ Sender list only: append `{n} prospects are waiting.` after the S2, S2a, S2b or 
 
 ### 6.1 Settings > Admin Settings, new section "Auto-pause"
 
-- Row: switch + `When an email account's Deliverability Score drops below [input] %, pause it until the score recovers` + info icon.
-- Info tooltip (use `AdminSettingToggle` prop `tooltipOnInfoIcon`): `Uses the warm-up Deliverability Score. Email accounts without warm-up data are not covered. A paused email account resumes after 3 days at or above the limit.`
+- Row: switch + `When an email account's Deliverability Score drops below the limit, pause it until the score recovers` (no inline input, no row info icon).
+- Under it, copy production `smart-reverification-settings` exactly (webui `src/components/settings/components/admin-settings/components/smart-reverification-settings/`, classes and `_smart-reverification-settings.scss`): container, divider, one field, then a primary `Save` button (disabled until the value changes or while it is invalid). Field: label `Deliverability Score limit` + info icon, number input 1 to 99, unit `%`. Error under the field with the alert icon: `Enter 1 to 99.` The field is editable whether the rule is on or off. The resume period is fixed at 3 days; there is no days field.
+- Info tooltip (production `OverlayTooltip`, max-width 12.875rem): `Email accounts below this warm-up Deliverability Score pause, and resume after 3 days at or above it. Email accounts without warm-up data are not covered.`
 - Nothing else under the row, no paused count, except the mass-drop alert when A2 fires: warning alert `Nothing was paused on {date}: {dropped} of {monitored} scores dropped at once, which may be a data issue.` + link `View in Email Accounts`.
-- Limit change: success toast via `toaster.success` (Theme.New). Rule on and the new limit puts n > 0 active accounts below it: `Auto-pause limit updated. {n} email accounts will pause at the next check.` (singular `1 email account will pause at the next check.`). Rule on, n = 0: `Auto-pause limit updated. It applies from the next check.` Rule off: `Auto-pause limit updated.` No dialog.
+- Save: success toast via `toaster.success` (Theme.New). Rule on and the new limit puts n > 0 active accounts below it: `Auto-pause limit updated. {n} email accounts will pause at the next check.` (singular `1 email account will pause at the next check.`). Rule on, n = 0: `Auto-pause limit updated. It applies from the next check.` Rule off: `Auto-pause limit updated.` No dialog.
 - Turn-on dialog (only if n > 0 below limit): title `Turn on auto-pause?`; body `{n} email accounts are below {limit}% and pause now.` + list of email and score + `Each resumes after 3 days at {limit}% or above.`; buttons `Cancel`, `Turn on and pause {n}`. Singular: `1 email account is below {limit}% and pauses now.` and `It resumes after 3 days at {limit}% or above.`
 - Turn-off dialog (only if n > 0 auto-paused): title `Turn off auto-pause?`; body `{n} email accounts are auto-paused.`; radio 1 (default) `Keep them paused until you turn them on`; radio 2 `Turn them on now` with sub-line `Their scores are below {limit}%, so more emails may land in spam.` (singular `Its score is below {limit}%, so more emails may land in spam.`); buttons `Cancel`, `Turn off`.
 - Permissions: same as other Admin Settings switches.
@@ -182,8 +183,8 @@ Note: `src/components/settings/components/safety-settings/` exists in webui but 
 | R-2 | Turn on, none below | Turns on, no dialog |
 | R-3 | Turn off, keep paused | Accounts stay paused, S8 |
 | R-4 | Turn off, turn on now | Accounts active, no line |
-| R-5 | Limit 80 to 70 while on | Toast; applies at next check |
-| R-6 | Limit outside 1 to 99 | Not saved |
+| R-5 | Limit 80 to 70, Save | Toast; applies at next check |
+| R-6 | Limit outside 1 to 99 | Error under the field; Save disabled |
 | R-7 | Non-admin | Cannot change the rule |
 | R-8 | Each state S2 to S8 | Exact copy with real values |
 | R-9 | Click `View them` | Exactly the N auto-paused accounts |
@@ -198,7 +199,7 @@ Note: `src/components/settings/components/safety-settings/` exists in webui but 
 | R-18 | 2 of 5 senders auto-paused | Lines shown; sequence sends from other 3 |
 | R-19 | Only sender auto-paused | Sequence paused with alert; resumes with sender unless user paused it |
 | R-20 | 4 to 10 senders, one paused | List fully expanded |
-| R-21 | Hover or focus info icon | Tooltip shows |
+| R-21 | Hover or focus the info icon | Tooltip shows |
 | R-22 | Account at 62% in app | API and MCP return 62 |
 | R-23 | No warm-up data | API and MCP return null |
 | R-24 | Score changes | Next call returns new value |

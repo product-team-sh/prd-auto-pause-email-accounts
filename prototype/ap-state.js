@@ -26,7 +26,7 @@
   var SEQWAIT = { 1: { ravi: 46, priya: 31, ananya: 18 }, 2: { ravi: 128 } };
 
   function fresh() {
-    var s = { on: false, limit: 80, mass: false, acc: {} };
+    var s = { on: false, limit: 80, days: 3, mass: false, acc: {} };
     ACC.forEach(function (a) { s.acc[a.id] = { on: a.on, score: a.score, st: a.st || 'ok' }; });
     return s;
   }
@@ -41,10 +41,11 @@
   function belowList() {
     return ACC.filter(function (a) { var x = S.acc[a.id]; return x.on && x.score != null && x.score < S.limit && x.st !== 'forced'; });
   }
+  function dd() { return '3 days'; } /* resume period is fixed at 3 days */
   function line(id) {
     var a = S.acc[id], L = S.limit;
     switch (a.st) {
-      case 'auto': return 'Auto-paused at ' + a.score + '%. Resumes after 3 days at ' + L + '% or above.';
+      case 'auto': return 'Auto-paused at ' + a.score + '%. Resumes after ' + dd() + ' at ' + L + '% or above.';
       case 'recov': return 'Auto-paused. Resumes on 14 Dec if the score stays at ' + L + '% or above.';
       case 'resumed': return 'Auto-resumed on 9 Dec.';
       case 'forced': if (!S.on) return ''; return 'Turned on by you. Auto-pause skips it until the score reaches ' + L + '%.';
@@ -71,6 +72,14 @@
         else { x.st = 'kept'; }
       });
       S.on = false; S.mass = false; save();
+    },
+    dd: dd,
+    setSettings: function (limit, days) {
+      limit = Math.round(Number(limit)); days = Math.round(Number(days));
+      if (!(limit >= 1 && limit <= 99)) return null;
+      var changed = limit !== S.limit;
+      S.limit = limit; save();
+      return changed;
     },
     setLimit: function (v) {
       v = Math.round(Number(v));
