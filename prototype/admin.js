@@ -9,7 +9,7 @@
     var n = AP.autoList().length, nested = '';
     if (S.on) {
       if (S.mass) nested = APT.GUARD;
-      else nested = (n ? pausedLabel(n) : '') + (note ? APT.EDIT.replace('{{NOTE}}', note) : '');
+      else nested = note ? APT.EDIT.replace('{{NOTE}}', note) : '';
     }
     box.innerHTML = APT.ROW.replace('{{CHK}}', S.on ? ' checked' : '').replace('{{VAL}}', S.limit).replace('{{NESTED}}', nested);
     var sw = box.querySelector('input[type=checkbox]'), inp = box.querySelector('.bs-input-number-input');
