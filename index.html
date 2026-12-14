@@ -162,9 +162,6 @@ tr:hover td{background:var(--bg-secondary)}
 <a class="toc-l2" href="#8-cross-cutting"><span class="toc-num">8</span>Cross-cutting</a>
 <a class="toc-l2" href="#9-implementation-notes"><span class="toc-num">9</span>Implementation notes</a>
 <a class="toc-l2" href="#10-measurement"><span class="toc-num">10</span>Measurement</a>
-<a class="toc-l2" href="#11-rollout"><span class="toc-num">11</span>Rollout</a>
-<a class="toc-l2" href="#12-open-questions"><span class="toc-num">12</span>Open questions</a>
-<a class="toc-l2" href="#13-priority-timeline"><span class="toc-num">13</span>Priority &amp; timeline</a>
 <a class="toc-l2" href="#appendix-reference-index"><span class="toc-num"></span>Appendix – reference index</a>
   </nav>
   <main class="main">
@@ -253,7 +250,7 @@ tr:hover td{background:var(--bg-secondary)}
 <section id="5-decisions" class="sec"><div class="sec-head"><span class="sec-num">5</span><h2>Decisions</h2></div>
 <p><strong>D1 – Pause, never remove.</strong> Reuses the existing email account pause, which already stores a reason and pauses a sequence only when the paused account was its last active sender. <strong>Consequence to accept explicitly:</strong> prospects tied to a paused account wait for it; sending slows until it resumes.</p>
 <p><strong>D2 – The trigger is the warm-up Deliverability Score.</strong> <strong>Consequence to accept explicitly:</strong> email accounts not on warm-up are never covered, and the score reflects warm-up placement, not outreach placement.</p>
-<p><strong>D3 – Auto-resume after the score stays at or above the limit for 3 days in a row</strong> (3 days: assumed, confirm against the score's refresh rate, Q4). <strong>Consequence to accept explicitly:</strong> an account recovering near the limit returns 3 days later than a manual turn-on would.</p>
+<p><strong>D3 – Auto-resume after the score stays at or above the limit for 3 days in a row</strong> (3 days: assumed, confirm against how often the score refreshes). <strong>Consequence to accept explicitly:</strong> an account recovering near the limit returns 3 days later than a manual turn-on would.</p>
 <p><strong>D4 – Off by default; one limit for the whole account.</strong> <strong>Consequence to accept explicitly:</strong> only customers who find the setting benefit; no per-email-account limits.</p>
 <p><strong>D5 – The rule lives in Settings &gt; Admin Settings, section "Auto-pause".</strong> Account-wide switches live there today. <strong>Consequence to accept explicitly:</strong> non-admins see the rule's state on Email Accounts but cannot change it.</p>
 <p><strong>D6 – No hidden rules.</strong> The rule only acts on a drop. When the user acts against it, show the consequence and let them choose; any timing the rule uses is shown on the account. <strong>Consequence to accept explicitly:</strong> a user can keep a damaged account sending.</p>
@@ -266,7 +263,7 @@ tr:hover td{background:var(--bg-secondary)}
 <p><strong>What it's for.</strong> An admin turns the rule on, sets the limit and sees how many email accounts it has paused. Reached from Settings, or from "Change in Admin Settings" on the Email Accounts page.</p>
 <p><strong>What it must do.</strong></p>
 <ul>
-<li>New section <strong>Auto-pause</strong> with one switch and the sentence "When an email account's Deliverability Score drops below [80] %, pause it until the score recovers." The limit is a whole number from 1 to 99 (80 default: assumed, set from Q3).</li>
+<li>New section <strong>Auto-pause</strong> with one switch and the sentence "When an email account's Deliverability Score drops below [80] %, pause it until the score recovers." The limit is a whole number from 1 to 99 (80 default: assumed, to be set from the current spread of scores).</li>
 <li>Turning it on when some email accounts are below the limit opens <strong>Turn on auto-pause?</strong>, listing each account and its score, with <strong>Cancel</strong> and <strong>Turn on and pause N</strong>. With none below, it turns on with no dialog.</li>
 <li>While on, show "N paused" as a link to Email Accounts filtered to Auto-paused.</li>
 <li>Turning it off while accounts are paused opens <strong>Turn off auto-pause?</strong> with two choices: <strong>Keep them paused until you turn them on</strong> (default) or <strong>Turn them on now</strong>, which states the sequences and prospects affected and the spam risk.</li>
@@ -619,7 +616,7 @@ tr:hover td{background:var(--bg-secondary)}
 <li>The existing email account pause, its stored reason and the "pause a sequence only if this was its last active sender" logic are reused. A new pause reason identifies this rule.</li>
 <li>The Deliverability Score comes from TrulyInbox's warm-up data and is not stored in our database today (code, 10 Dec 2026). How the 3-day recovery is measured is left to dev; the outcome is fixed by D3.</li>
 <li>Not adopted: per-email-account limits, Inbox Radar or bounce rate as triggers, removal.</li>
-<li><strong>Resolve before estimation:</strong> Q1 and Q2.</li>
+<li><strong>Resolve before estimation:</strong> whether warm-up keeps running while an email account's outreach is paused (if not, the score cannot recover and D3 fails), and what window the Deliverability Score covers (a whole-history score reacts too slowly).</li>
 </ul><div class="hr"></div>
 </section>
 
@@ -693,7 +690,7 @@ tr:hover td{background:var(--bg-secondary)}
 <td>Auto-resume rate</td>
 <td>Auto-Resumed ÷ Auto-Paused within 14 days</td>
 <td>&gt; 50% (target)</td>
-<td>&lt; 20%: check Q1</td>
+<td>&lt; 20%: check that warm-up keeps running while paused</td>
 </tr>
 </tbody>
 </table></div>
@@ -714,95 +711,10 @@ tr:hover td{background:var(--bg-secondary)}
 <tr>
 <td>Rule turned off within 24 hours of turning on</td>
 <td>&gt; 30% (target)</td>
-<td>Halt rollout; review the turn-on dialog</td>
+<td>Halt; review the turn-on dialog</td>
 </tr>
 </tbody>
 </table></div><div class="hr"></div>
-</section>
-
-<section id="11-rollout" class="sec"><div class="sec-head"><span class="sec-num">11</span><h2>Rollout</h2></div>
-<div class="tbl-wrap"><table>
-<thead>
-<tr>
-<th>Stage</th>
-<th>Who</th>
-<th>Gate</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Internal accounts, behind a flag</td>
-<td>R-1 to R-20 pass; Q1 and Q2 answered</td>
-</tr>
-<tr>
-<td>2</td>
-<td>The requesting customer and 10 accounts with 20+ warmed email accounts</td>
-<td>No guardrail tripped for 14 days</td>
-</tr>
-<tr>
-<td>3</td>
-<td>All plans</td>
-<td>Stage 2 adoption and turn-on-anyway rate inside healthy</td>
-</tr>
-</tbody>
-</table></div>
-<p>Staging is a blast-radius control, not an A/B test. No stage starts before Q1 is answered.</p><div class="hr"></div>
-</section>
-
-<section id="12-open-questions" class="sec"><div class="sec-head"><span class="sec-num">12</span><h2>Open questions</h2></div>
-<div class="tbl-wrap"><table>
-<thead>
-<tr>
-<th>#</th>
-<th>Question</th>
-<th>Why it matters</th>
-<th>Recommendation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><span class="id-pill">Q1</span></td>
-<td>Does warm-up keep running while an email account's outreach is paused?</td>
-<td>If not, the score cannot recover and D3 fails</td>
-<td><strong>Blocking.</strong> If not, keep warm-up running for accounts this rule pauses</td>
-</tr>
-<tr>
-<td><span class="id-pill">Q2</span></td>
-<td>What window does the Deliverability Score cover: recent, or all history?</td>
-<td>A whole-history score falls and recovers too slowly</td>
-<td><strong>Blocking.</strong> Use a recent window (for example the last 14 days); confirm with TrulyInbox</td>
-</tr>
-<tr>
-<td><span class="id-pill">Q3</span></td>
-<td>What is the current spread of scores across accounts?</td>
-<td>Sets the default limit and day-one pauses</td>
-<td>Pull it before stage 2; keep 80% until then</td>
-</tr>
-<tr>
-<td><span class="id-pill">Q4</span></td>
-<td>How often does the score refresh, and on how many warm-up emails?</td>
-<td>Sets the check cadence, D3's 3 days and the "next check" date</td>
-<td>Check once a day; require a minimum sample before acting</td>
-</tr>
-<tr>
-<td><span class="id-pill">Q5</span></td>
-<td>In a multi-sender sequence, do prospects tied to a paused account wait?</td>
-<td>§6.4 and the waiting counts assume they wait</td>
-<td>Confirm in code before estimation</td>
-</tr>
-<tr>
-<td><span class="id-pill">Q6</span></td>
-<td>Does a paused email account still count toward the plan's connected email account limit?</td>
-<td>Plan and billing copy</td>
-<td>Keep counting it, as manual pauses do today</td>
-</tr>
-</tbody>
-</table></div><div class="hr"></div>
-</section>
-
-<section id="13-priority-timeline" class="sec"><div class="sec-head"><span class="sec-num">13</span><h2>Priority &amp; timeline</h2></div>
-<p>Priority: TBD · Target: TBD · Release gate: stage 1 criteria in §11 · Owners still required: engineering owner (TBD), QA owner (TBD), sign-off on R-15 and the "No removal" blocker by name (TBD).</p><div class="hr"></div>
 </section>
 
 <section id="appendix-reference-index" class="sec"><div class="sec-head"><span class="sec-num"></span><h2>Appendix – reference index</h2></div>
