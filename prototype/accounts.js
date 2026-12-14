@@ -29,11 +29,11 @@
   function render() {
     body.classList.toggle('ap-mass', !!(S.on && S.mass));
     var n = AP.autoList().length;
-    ruleEl.style.display = S.on ? '' : 'none';
-    ruleEl.innerHTML = '<span>Auto-pause is on for Deliverability Scores below ' + S.limit + '%.</span>' +
-      (n ? '<a href="#" class="ap-link" data-go="paused">' + n + ' paused</a><span class="ap-rule-sep" aria-hidden="true"></span>' : '<span class="ap-rule-sep" aria-hidden="true"></span>') +
-      '<a href="#" class="ap-link" data-go="admin">Change in Admin Settings</a>';
-    if (!n) ruleEl.querySelector('.ap-rule-sep').remove();
+    ruleEl.style.display = 'none';
+    var strip = document.querySelector('.ap-strip');
+    if (!strip) { document.querySelector('.email-account-container').insertAdjacentHTML('afterbegin', '<div class="ap-strip" role="status"><div class="ap-strip__content"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7.5v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1.2" fill="currentColor"/></svg><span class="ap-strip__text"></span></div></div>'); strip = document.querySelector('.ap-strip'); }
+    strip.style.display = (S.on && !S.mass && n) ? '' : 'none';
+    strip.querySelector('.ap-strip__text').innerHTML = n + ' email ' + AP.plural(n, 'account is', 'accounts are') + ' auto-paused because ' + AP.plural(n, 'its Deliverability Score is', 'their Deliverability Score is') + ' below ' + S.limit + '%. <a href="#" class="ap-strip__link" data-go="paused">View ' + AP.plural(n, 'it', 'them') + '</a>';
     /* rows */
     tbody.querySelectorAll('tr.ap-line-row, tr.ap-empty').forEach(function (r) { r.remove(); });
     var shown = 0;

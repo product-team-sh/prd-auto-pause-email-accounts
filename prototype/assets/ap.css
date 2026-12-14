@@ -60,3 +60,6 @@ body.ap-panel-closed .ap-panel, body.ap-panel-closed .ap-panel-backdrop { displa
 /* Annotated copies only */
 .ap-annot [data-new] { outline: 1.5px dashed #c026d3; outline-offset: 3px; }
 .ap-legend { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 4000; padding: 4px 10px; border: 1.5px dashed #c026d3; border-radius: 4px; background: #fff; color: #86198f; font: 500 12px/16px Inter, sans-serif; }
+
+/* production replacement-banner pattern (flexi-replacement-banner) */
+.ap-strip{margin:0 -1.5rem 1rem;padding:8px 24px;background:#eff6ff;border:1px solid #eff6ff;border-radius:0}.ap-strip__content{display:flex;align-items:center;gap:.5rem}.ap-strip__content svg{flex-shrink:0;color:#2563eb}.ap-strip__text{color:#2563eb;font-size:12px;font-weight:400;line-height:16px}.ap-strip__link{color:#2563eb;font-weight:500;cursor:pointer;text-decoration:underline}
