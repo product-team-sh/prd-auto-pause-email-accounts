@@ -24,7 +24,7 @@ Out of scope (MUST NOT build): per-email-account limits; triggers other than the
 | Product term | Meaning | Code |
 |---|---|---|
 | Email account | A connected sender mailbox. UI MUST say "email account", never "mailbox" | `email_accounts`, `EmailAccount` |
-| Deliverability Score | Warm-up deliverability rate from TrulyInbox, 0 to 100, or null without warm-up data | edge `deliverabilityRate` (set from `warmupDetail?.deliverabilityRate ?? null`) |
+| Deliverability Score | Warm-up deliverability rate from TrulyInbox, 0 to 100, or null without warm-up data | edge `deliverabilityRate`, fetched live from TrulyInbox per list request and only when the account is TrulyInbox-integrated (`isTiIntegrated`). Not stored anywhere today |
 | Limit | Account-level threshold, integer 1 to 99, default 80 (assumed) | new account setting |
 | Auto-paused | Paused by this rule | new pause reason |
 | Paused | Existing email account pause | edge `afterPauseEmailAccount`, `pauseEmailAccountsByEmailAccountIds` |
@@ -41,6 +41,8 @@ Out of scope (MUST NOT build): per-email-account limits; triggers other than the
 - A sequence pauses only when the paused account was its last active sender (existing behaviour; reuse it).
 
 ## 4. Rules (evaluate in this order on each check)
+
+Data requirement: A2 to A5 need each monitored account's score per check, kept for at least 3 days. Today the score is never stored (see §2), so the check job MUST fetch scores in bulk from TrulyInbox and keep a daily history. Storage design is yours.
 
 | ID | Condition | Action |
 |---|---|---|
@@ -72,7 +74,7 @@ Placeholders: `{score}`, `{limit}` integers; `{date}` format `14 Dec`; `{n}` int
 | S8 | Rule turned off with keep paused | `Paused while auto-pause was on.` |
 | Other | Paused for another reason | unchanged from today |
 
-Sender list only: append `{n} prospects are waiting.` after the S2, S2a, S4 or S7 line when n > 0.
+Sender list only: append `{n} prospects are waiting.` after the S2, S2a or S7 line when n > 0 (paused senders only; S4 is sending).
 
 ## 6. UI surfaces and copy
 
@@ -80,9 +82,9 @@ Sender list only: append `{n} prospects are waiting.` after the S2, S2a, S4 or S
 
 - Row: switch + `When an email account's Deliverability Score drops below [input] %, pause it until the score recovers` + info icon.
 - Info tooltip (use `AdminSettingToggle` prop `tooltipOnInfoIcon`): `Uses the warm-up Deliverability Score. Email accounts without warm-up data are not covered. A paused email account resumes after 3 days at or above the limit.`
-- Nothing else under the row. No paused count here.
+- Nothing else under the row, no paused count, except the mass-drop alert when A2 fires: warning alert `Nothing was paused on {date}: {dropped} of {monitored} scores dropped at once, which may be a data issue.` + link `View in Email Accounts`.
 - Limit change: success toast via `toaster.success` (Theme.New), copy `Auto-pause limit updated. It applies from the next check.`; when rule off: `Auto-pause limit updated.`
-- Turn-on dialog (only if n > 0 below limit): title `Turn on auto-pause?`; body `{n} email accounts are below {limit}% and pause now.` + list of email and score; buttons `Cancel`, `Turn on and pause {n}`. Singular: `1 email account is below {limit}% and pauses now.`
+- Turn-on dialog (only if n > 0 below limit): title `Turn on auto-pause?`; body `{n} email accounts are below {limit}% and pause now.` + list of email and score + `Each resumes after 3 days at {limit}% or above.`; buttons `Cancel`, `Turn on and pause {n}`. Singular: `1 email account is below {limit}% and pauses now.`
 - Turn-off dialog (only if n > 0 auto-paused): title `Turn off auto-pause?`; body `{n} email accounts are auto-paused.`; radio 1 (default) `Keep them paused until you turn them on`; radio 2 `Turn them on now` with sub-line `Their scores are below {limit}%, so more emails may land in spam.` (singular `Its score is below {limit}%, so more emails may land in spam.`); buttons `Cancel`, `Turn off`.
 - Permissions: same as other Admin Settings switches.
 
@@ -102,14 +104,14 @@ Sender list only: append `{n} prospects are waiting.` after the S2, S2a, S4 or S
 
 ### 6.4 Sequence > Settings > Email Accounts (sender list)
 
-- Add column `Deliverability Score` before `Setup Score`; value `{score}%` or `-`.
+- Add column `Deliverability Score` before `Setup Score`; value `{score}%` or `-`. The sequence email accounts endpoint in edge does not return `deliverabilityRate` today; add it.
 - Row lines per §5 plus waiting count.
 - If the sequence is paused because its only active sender auto-paused: alert above the list `This sequence is paused because its only email account is auto-paused. Both resume together, or add another to send now.`
 - If any sender is paused, render all senders; do not collapse behind `See more email accounts`.
 
 ### 6.5 Public API and MCP
 
-- Every API response and MCP tool returning an email account (list, single, sequence email accounts, stats) MUST include the Deliverability Score: same value as the app column at that moment, integer percent, `null` without warm-up data, never `0` as a stand-in.
+- Every API response and MCP tool returning an email account (list, single, sequence email accounts, stats) MUST include the Deliverability Score as field `deliverabilityScore`: same value as the app column at that moment, integer percent, `null` without warm-up data, never `0` as a stand-in.
 - MCP tools are generated from the OpenAPI spec plus overlays in `saleshandy-mcp-server-v2` (`spec/agent-openapi.*.json`, `spec/overlays/email-accounts.overlay.yaml`). The overlay today describes only `healthScore`. Add the new field and describe it as "Deliverability Score, from warm-up" so assistants use it for deliverability questions.
 - Update the public API docs with the same description.
 
@@ -122,16 +124,21 @@ Sender list only: append `{n} prospects are waiting.` after the S2, S2a, S4 or S
 
 | Repo @ commit | Where | What is there today |
 |---|---|---|
-| saleshandy-edge @ 1002e61994 | `src/settings/email-accounts/services/email-account.service.ts` | `afterPauseEmailAccount`, `pauseEmailAccountsByEmailAccountIds`: pause, history, webhook, analytics. Also sets `deliverabilityRate` from TrulyInbox warm-up detail |
-| saleshandy-edge | `src/sequence/enums/sequence-pause-reasons.ts` | `SequencePauseReason` 1 to 15 (`EmailAccountPaused = 13`). Only the latest reason is stored per sequence |
+| saleshandy-edge @ 1002e61994 | `src/settings/email-accounts/services/email-account.service.ts` | `afterPauseEmailAccount` (user pause), `pauseEmailAccountsByEmailAccountIds` (plan downgrade): pause, history, webhook, analytics. Also returns `deliverabilityRate` live from TrulyInbox in the list response |
+| saleshandy-edge | `src/sequence/enums/sequence-pause-reasons.ts` | `SequencePauseReason` 1 to 14 (`EmailAccountPaused = 13`). Only the latest reason is stored per sequence; it does not record which email account |
+| saleshandy-edge | `src/settings/email-accounts/entities/email-account.entity.ts` | Only `status` (1 active, 0 disconnected, 3 paused). No pause reason column: the auto-pause reason must be stored |
+| saleshandy-edge | `src/settings/email-accounts/services/email-account-sync-trulyinbox.service.ts` | TrulyInbox client; source of warm-up details |
+| saleshandy-edge | `email-account.service.ts` `updateEmailAccountStatus`, `afterConnectEmailAccount`; `src/sequence/services/sequence.service.ts` `pauseSequencesByEmailAccountId` | Resume path and sequence pause. No code resumes sequences when an email account resumes today |
+| saleshandy-edge | `src/unibox/repositories/unified-scheduled.repository.ts` `makeScheduleEmailFailed` | Existing pause fails scheduled Unified Inbox emails of that account (not sequence steps) |
+| saleshandy-edge | `src/sh-account/enums/sh-account-settings.ts` (`ShAccountSettingsCode`), `src/sh-account/entities/sh-account-settings.entity.ts` | Account settings storage used by Admin Settings |
 | saleshandy-email-sender @ cb592d4 | `src/sequence/services/sequence.service.ts` `getSequencesToBePaused` | Pauses only sequences where this was the only active sender |
 | saleshandy-email-sender | `src/app.service.ts` `shouldDisconnectEmailAccount`, `handleEmailFailures` | Existing failure-based disconnect or pause. Do not change |
-| saleshandy-background-jobs @ b87e8ab564 | `src/inbox-analyzer/services/dequeue-analyser-task.service.ts` `manageEmailAccountThreshold` | Inbox Radar placement pause: closest existing threshold-to-pause flow |
+| saleshandy-background-jobs @ b87e8ab564 | `src/inbox-analyzer/services/dequeue-analyser-task.service.ts` `manageEmailAccountThreshold` | Inbox Radar placement pause: closest existing threshold-to-pause flow. Has its own `pauseEmailAccountsByEmailAccountIds` with a different signature from edge's |
 | saleshandy-webui @ d5e7c27367e | `src/components/settings/components/admin-settings/` (`admin-settings.tsx`, `components/admin-setting-toggle/`) | Admin Settings sections, `AdminSettingToggle` with `tooltipOnInfoIcon`, success toast |
 | saleshandy-webui | `src/components/email-accounts/components/flexi-replacement-banner.tsx` | Pattern for the info strip |
 | saleshandy-webui | `.../email-accounts-table/utils/get-email-accounts-columns.tsx` | Email Accounts columns incl. Deliverability Score |
 | saleshandy-webui | `.../sequence-email-accounts-list/helper/sequence-email-account-column.tsx` | Sender list columns |
-| saleshandy-open-api-gateway @ db14e4c | `src/common/types/emailAccount.type.ts`, `src/common/dtos/email-accounts.dto.ts` | Public API email account shape; no Deliverability Score |
+| saleshandy-open-api-gateway @ db14e4c (canonical; `saleshandy-open-api-gateway-v2` is stale, Oct) | `src/modules/email-account/`, `src/common/types/emailAccount.type.ts`, `src/common/dtos/email-accounts.dto.ts`, `src/common/dtos/create-webhook.dto.ts` | Public API email account shape (no Deliverability Score); webhook event allowlist |
 | saleshandy-mcp-server-v2 @ fbb18fd | `spec/overlays/email-accounts.overlay.yaml` | MCP email account description; mentions `healthScore` only. Paused status code is 3 |
 
 Note: `src/components/settings/components/safety-settings/` exists in webui but is not routed in Settings. Do not build there.

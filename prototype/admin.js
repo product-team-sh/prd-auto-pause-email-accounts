@@ -4,7 +4,6 @@
   var note = ''; /* "Applies from the next check..." line, lives until the page is left */
   AP.nav({ 'Sequences': 'sequence.html', 'Email Accounts': 'accounts.html' });
 
-  function pausedLabel(n) { return APT.PAUSED.replace('{{N}}', n); }
   function render() {
     var n = AP.autoList().length, nested = '';
     if (S.on) {

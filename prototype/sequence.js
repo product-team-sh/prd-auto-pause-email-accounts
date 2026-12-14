@@ -25,7 +25,7 @@
       tr.querySelector('.deliverability-score-cell span').textContent = x.score == null ? '-' : x.score + '%';
       tr.querySelector('.shd-avatar span').textContent = initials(a.name);
       var l = AP.line(id);
-      if (l && AP.isAuto(id) && AP.SEQWAIT[seq][id]) l += ' ' + AP.SEQWAIT[seq][id] + ' prospects are waiting.';
+      if (l && (AP.isAuto(id) || AP.S().acc[id].st === 'you') && AP.SEQWAIT[seq][id]) l += ' ' + AP.SEQWAIT[seq][id] + ' prospects are waiting.';
       tr.className = l ? 'has-reason' : '';
       tr.dataset.n = i;
       tbody.appendChild(tr);

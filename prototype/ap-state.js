@@ -75,9 +75,7 @@
       v = Math.round(Number(v));
       if (!(v >= 1 && v <= 99) || v === S.limit) return null;
       S.limit = v; save();
-      if (!S.on) return '';
-      var n = autoList().filter(function (a) { return S.acc[a.id].score >= v; }).length;
-      return 'Applies from the next check.' + (n ? ' The ' + n + ' paused at ' + v + '% or above ' + plural(n, 'resumes', 'resume') + ' 3 days later.' : '');
+      return '';
     },
     /* 'instant' when it can switch on at once, 'warn' when the minimal warning must open first */
     turnOnKind: function (id) {
@@ -104,8 +102,7 @@
       return null;
     },
     massDrop: function () {
-      autoList().forEach(function (a) { var x = S.acc[a.id]; x.on = true; x.st = 'ok'; });
-      S.on = true; S.mass = true; save();
+      S.on = true; S.mass = true; save(); /* already auto-paused accounts stay paused */
     },
     reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} },
     nav: function (map) {
